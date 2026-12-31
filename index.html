@@ -764,5 +764,37 @@
     });
   })();
 </script>
+<style>
+  #gate:disabled { cursor: default; }
+  #gate:disabled * { pointer-events: none; }
+</style>
+<script id="time-lock">
+  (() => {
+    // Unlocks at 11:58 PM, 31 December 2026, India time
+    const unlockAt = new Date('2026-12-31T23:58:00+05:30').getTime();
+    const gate = document.getElementById('gate');
+    const label = gate.lastElementChild;
+    const others = [...document.body.children].filter((el) => el !== gate);
+    let timer;
+    function checkLock() {
+      const left = unlockAt - Date.now();
+      const locked = left > 0;
+      gate.disabled = locked;
+      others.forEach((el) => (el.inert = locked));
+      if (!locked) {
+        label.textContent = 'Tap to open ✨';
+        clearInterval(timer);
+        return;
+      }
+      const t = Math.ceil(left / 1000);
+      const h = Math.floor(t / 3600);
+      const m = String(Math.floor((t % 3600) / 60)).padStart(2, '0');
+      const s = String(t % 60).padStart(2, '0');
+      label.textContent = `Opens at 11:58 PM · ${h}:${m}:${s}`;
+    }
+    timer = setInterval(checkLock, 1000);
+    checkLock();
+  })();
+</script>
 </body>
 </html>
